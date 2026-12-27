@@ -644,7 +644,6 @@
 
   function startDrag(e, btn) {
     if (state.mode !== 2 || state.solved || btn.classList.contains('in-basket')) return;
-    btn.dataset.pointerHandled = '1';
     dragging = btn; dragFrom = { x: e.clientX, y: e.clientY }; dragMoved = false;
   }
   function moveDrag(e) {
@@ -683,16 +682,7 @@
   window.addEventListener('pointermove', moveDrag, { passive: true });
   window.addEventListener('pointerup', endDrag);
   window.addEventListener('pointercancel', endDrag);
-  playArea.addEventListener('click', function (e) {
-    if (state.mode !== 2 || state.solved) return;
-    var btn = e.target.closest('.item');
-    if (!btn || btn.classList.contains('in-basket')) return;
-    if (btn.dataset.pointerHandled === '1') {
-      delete btn.dataset.pointerHandled;
-      return;
-    }
-    dropInBasket(btn);
-  });
+  // Mobil çift saymayı önlemek için Mod 2 click dinleyicisi kapatıldı
 
   /* ---------- Gezinme ---------- */
   function showScreen(which) {
