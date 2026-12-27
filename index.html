@@ -104,13 +104,11 @@
     border-radius: 34px; background: rgba(255,255,255,.6);
     box-shadow: inset 0 0 0 3px rgba(168,213,173,.35);
     overflow: hidden; margin: 8px 0;
-    /* Güvenli iç boşluk: hiçbir nesne kenarda kesilmez */
     padding: clamp(12px, 2.5vmin, 28px);
     display: flex;
   }
   #items-grid {
     width: 100%; height: 100%;
-    /* Esnek ızgara: tüm nesneler sabit boşlukla, üst üste binmeden yerleşir */
     display: flex; flex-wrap: wrap;
     justify-content: space-evenly; align-content: space-evenly; align-items: center;
     gap: clamp(10px, 1.6vmin, 16px);
@@ -118,7 +116,6 @@
   }
   .item {
     position: relative; flex: 0 0 auto;
-    /* Tüm SVG nesneler aynı sabit ölçüde; genişlik ve yüksekliğe göre sığar */
     width: clamp(44px, min(8vw, 9vh), 84px); height: clamp(44px, min(8vw, 9vh), 84px);
     padding: 0; border: none; background: none;
     cursor: pointer;
@@ -237,7 +234,6 @@
     .item .badge { top: 4px; right: calc(50% - clamp(90px, 12vw, 110px) / 2); transform-origin: center; }
   }
 
-  /* Yatay tablet: kısa ekranda 90px ile 3 satır (4+4+2) rahat sığar */
   @media (min-width: 601px) and (max-width: 1024px) and (orientation: landscape) {
     #items-grid { gap: 12px; }
     .item { flex: 0 0 calc((100% - 36px) / 4); height: 90px; }
@@ -250,7 +246,6 @@
     #play-area { padding: 12px; }
     #items-grid { gap: 14px; }
     .item {
-      /* Dar telefonda 2'li, normal telefonda 3'lü dengeli satırlar */
       flex: 0 0 calc((100% - 14px) / 2);
       height: clamp(72px, 21vw, 85px);
       display: flex; align-items: center; justify-content: center;
@@ -527,7 +522,6 @@
     $('glow').classList.add('on');
     setTimeout(function () { $('glow').classList.remove('on'); }, 900);
     $('next-btn').classList.remove('hidden');
-    // 4 saniye sonra otomatik yeni soru (çocuk isterse ok ile hemen geçebilir)
     clearTimeout(state.autoTimer);
     state.autoTimer = setTimeout(function () {
       if (state.solved && !state.lock) newQuestion();
@@ -562,12 +556,11 @@
     $('big-number').textContent = state.target;
     $('hint-icon').innerHTML = smallShape();
 
-    var n = state.mode === 1 ? state.target : state.max; // Mod 2'de 1..max arası seçim için max nesne
+    var n = state.mode === 1 ? state.target : state.max;
     if (state.mode === 2) n = state.max;
 
     var shape = SHAPES[Math.floor(Math.random() * SHAPES.length)];
 
-    // Esnek ızgara yerleştirimi: mutlak koordinat yok, taşma yok
     for (var i = 0; i < n; i++) {
       var btn = document.createElement('button');
       btn.className = 'item';
@@ -575,7 +568,6 @@
       itemsGrid.appendChild(btn);
       state.items.push(btn);
     }
-    // Sırayı karıştırarak dağınık görünüm ver (tümü yine ızgara içinde kalır)
     shuffle(state.items);
     var frag = document.createDocumentFragment();
     state.items.forEach(function (node) { frag.appendChild(node); });
@@ -641,13 +633,11 @@
     iconWrap.style.cssText = 'display:block;width:var(--icon-size,36px);height:var(--icon-size,36px);flex:0 0 auto';
     iconWrap.innerHTML = smallShape();
     $('basket-items').appendChild(iconWrap);
-    // Sepetin gerçek genişliğine göre ikon boyutunu küçült (10 ikonda bile taşmasın)
     var avail = Math.max(80, $('basket-items').clientWidth || 182);
     var size = Math.min(36, Math.floor(avail / Math.max(1, state.max)) - 2);
     $('basket-items').style.setProperty('--icon-size', Math.max(12, size) + 'px');
     playTick(state.basketCount);
     if (state.basketCount === state.target) {
-      // Sepete tam sayıda girdi -> başarı! (fazlası zaten engellendi)
       setTimeout(success, 220);
     }
   }
@@ -655,7 +645,6 @@
   function startDrag(e, btn) {
     if (state.mode !== 2 || state.solved || btn.classList.contains('in-basket')) return;
     btn.dataset.pointerHandled = '1';
-    setTimeout(function () { if (btn.dataset.pointerHandled === '1') delete btn.dataset.pointerHandled; }, 0);
     dragging = btn; dragFrom = { x: e.clientX, y: e.clientY }; dragMoved = false;
   }
   function moveDrag(e) {
@@ -694,12 +683,14 @@
   window.addEventListener('pointermove', moveDrag, { passive: true });
   window.addEventListener('pointerup', endDrag);
   window.addEventListener('pointercancel', endDrag);
-  // Klavye veya pointer üretmeyen cihazlar için doğrudan tıklama desteği
   playArea.addEventListener('click', function (e) {
     if (state.mode !== 2 || state.solved) return;
     var btn = e.target.closest('.item');
     if (!btn || btn.classList.contains('in-basket')) return;
-    if (btn.dataset.pointerHandled === '1') { delete btn.dataset.pointerHandled; return; }
+    if (btn.dataset.pointerHandled === '1') {
+      delete btn.dataset.pointerHandled;
+      return;
+    }
     dropInBasket(btn);
   });
 
