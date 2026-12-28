@@ -407,8 +407,10 @@
       '<path d="M20 98 H130" stroke="#d9c9ea" stroke-width="8" stroke-linecap="round"/></svg>';
   }
 
-  /* ---------- Web Audio API sesler ---------- */
+  /* ---------- Web Audio API + sesler/ Klasörü (.wav) ---------- */
   var audioCtx = null;
+  var currentAudio = null;
+
   function ctx() {
     if (!audioCtx) {
       var AC = window.AudioContext || window.webkitAudioContext;
@@ -432,6 +434,21 @@
     var notes = [523.25, 587.33, 659.25, 698.46, 783.99, 880, 987.77, 1046.5, 1174.66, 1318.51];
     tone(notes[(step - 1) % notes.length], 0, 0.16, 0.12, 'sine');
     tone(notes[(step - 1) % notes.length] * 2, 0, 0.08, 0.03, 'triangle');
+  }
+  function playNumberSound(num) {
+    if (num < 1 || num > 10) return;
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio.currentTime = 0;
+    }
+    var filePath = 'sesler/' + state.lang + '_' + num + '.wav';
+    currentAudio = new Audio(filePath);
+    var p = currentAudio.play();
+    if (p !== undefined) {
+      p.catch(function () {
+        playTick(num);
+      });
+    }
   }
   function playSuccess() {
     var mel = [523.25, 659.25, 783.99, 1046.5];
@@ -616,7 +633,7 @@
     state.counted++;
     item.classList.add('counted');
     item.querySelector('.badge').textContent = state.counted;
-    playTick(state.counted);
+    playNumberSound(state.counted);
   });
 
   /* ---------- Mod 2: dokunma + sürükleme ---------- */
@@ -636,9 +653,9 @@
     var avail = Math.max(80, $('basket-items').clientWidth || 182);
     var size = Math.min(36, Math.floor(avail / Math.max(1, state.max)) - 2);
     $('basket-items').style.setProperty('--icon-size', Math.max(12, size) + 'px');
-    playTick(state.basketCount);
+    playNumberSound(state.basketCount);
     if (state.basketCount === state.target) {
-      setTimeout(success, 220);
+      setTimeout(success, 420);
     }
   }
 
@@ -682,7 +699,6 @@
   window.addEventListener('pointermove', moveDrag, { passive: true });
   window.addEventListener('pointerup', endDrag);
   window.addEventListener('pointercancel', endDrag);
-  // Mobil çift saymayı önlemek için Mod 2 click dinleyicisi kapatıldı
 
   /* ---------- Gezinme ---------- */
   function showScreen(which) {
