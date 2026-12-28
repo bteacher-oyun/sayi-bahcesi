@@ -383,10 +383,9 @@
     function () { return svgStar('#c7e3a8'); },
     function () { return svgFlower('#b9d8f2'); }
   ];
-  function randomShape() { return SHAPES[Math.floor(Math.random() * SHAPES.length)](); }
-  function smallShape() {
-    var s = randomShape().replace('<svg ', '<svg style="width:100%;height:100%;display:block" ');
-    return s;
+  function currentShapeSmall() {
+    var fn = state.currentShape || SHAPES[0];
+    return fn().replace('<svg ', '<svg style="width:100%;height:100%;display:block" ');
   }
   function basketIllu() {
     return '<svg viewBox="0 0 150 130">' +
@@ -499,7 +498,7 @@
   /* ---------- Durum ---------- */
   var state = {
     mode: 1, max: 5, lang: 'tr', target: 3, counted: 0, basketCount: 0,
-    solved: false, stars: 0, lock: false, items: []
+    solved: false, stars: 0, lock: false, items: [], currentShape: SHAPES[0]
   };
   var $ = function (id) { return document.getElementById(id); };
   var playArea = $('play-area'), itemsGrid = $('items-grid'), confettiEl = $('confetti');
@@ -570,18 +569,17 @@
   function newQuestion() {
     clearPlay();
     state.target = randTarget();
+    state.currentShape = SHAPES[Math.floor(Math.random() * SHAPES.length)];
     $('big-number').textContent = state.target;
-    $('hint-icon').innerHTML = smallShape();
+    $('hint-icon').innerHTML = currentShapeSmall();
 
     var n = state.mode === 1 ? state.target : state.max;
     if (state.mode === 2) n = state.max;
 
-    var shape = SHAPES[Math.floor(Math.random() * SHAPES.length)];
-
     for (var i = 0; i < n; i++) {
       var btn = document.createElement('button');
       btn.className = 'item';
-      btn.innerHTML = shape() + '<span class="badge"></span>';
+      btn.innerHTML = state.currentShape() + '<span class="badge"></span>';
       itemsGrid.appendChild(btn);
       state.items.push(btn);
     }
@@ -648,7 +646,7 @@
     $('basket-count').textContent = state.basketCount;
     var iconWrap = document.createElement('span');
     iconWrap.style.cssText = 'display:block;width:var(--icon-size,36px);height:var(--icon-size,36px);flex:0 0 auto';
-    iconWrap.innerHTML = smallShape();
+    iconWrap.innerHTML = currentShapeSmall();
     $('basket-items').appendChild(iconWrap);
     var avail = Math.max(80, $('basket-items').clientWidth || 182);
     var size = Math.min(36, Math.floor(avail / Math.max(1, state.max)) - 2);
