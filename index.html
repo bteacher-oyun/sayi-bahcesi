@@ -138,7 +138,11 @@
   .item.counted .badge { opacity: 1; transform: scale(1); }
   .item.in-basket { display: none; }
   .item.wiggle { animation: wiggle .38s ease; }
-  @keyframes wiggle { 0%,100%{ margin-left:0 } 25%{ margin-left:-5px } 75%{ margin-left:5px } }
+  @keyframes wiggle {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
 
   /* Mod 1 cevap butonları */
   #choices { display: flex; gap: 20px; justify-content: center; flex: 0 0 auto; width: 100%; flex-wrap: wrap; }
